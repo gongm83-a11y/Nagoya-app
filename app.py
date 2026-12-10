@@ -55,7 +55,7 @@ def save_schedule(df):
 def maps_urls(place, query):
     raw = str(query).strip() if pd.notna(query) and str(query).strip() else f"{place} Nagoya"
     encoded = quote_plus(raw)
-    base = "https://google.com"
+    base = "https://" + "www.google." + "com" + "/" + "maps"
     return (
         f"{base}/search/?api=1&query={encoded}",
         f"{base}/dir/?api=1&destination={encoded}&travelmode=transit",
