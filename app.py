@@ -168,6 +168,14 @@ with tab_money:
         st.dataframe(build_summary(expenses), use_container_width=True, hide_index=True)
 
         st.subheader("사용 내역")
-        total_row = pd.DataFrame([{"day": "합계", "item": "", "method": "", "amount_jpy": total_spent}])
-        with_total = pd.concat([expenses.iloc[::-1], total_row], ignore_index=True)
-        st.dataframe(with_total, use_container_width=True, hide_index=True)
+        for idx in range(len(expenses) - 1, -1, -1):
+            row = expenses.iloc[idx]
+            left, right = st.columns([5, 1])
+            left.write(
+                f"**{row['day']}** · {row['item']} ({row['method']}) · **{int(row['amount_jpy']):,}¥**"
+            )
+            if right.button("삭제", key=f"del_exp_{idx}", use_container_width=True):
+                expenses = expenses.drop(index=idx).reindex(columns=EXPENSE_COLS, fill_value="").reset_index(drop=True)
+                conn.update(worksheet="expenses", data=expenses)
+                conn.update(worksheet="summary", data=build_summary(expenses))
+                st.rerun()
